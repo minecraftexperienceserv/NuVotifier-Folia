@@ -5,8 +5,8 @@ import org.bukkit.event.HandlerList;
 
 /**
  * {@code VotifierEvent} is a custom Bukkit event class that is sent
- * synchronously to CraftBukkit's main thread allowing other plugins to listener
- * for votes.
+ * synchronously on the global tick thread. Listeners that modify an entity
+ * or a world must schedule that work on the appropriate entity or region.
  *
  * @author frelling
  */

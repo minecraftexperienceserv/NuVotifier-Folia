@@ -82,11 +82,10 @@ public class NuVotifierBukkit extends JavaPlugin implements VoteHandler, Votifie
     private Map<String, Key> tokens = new HashMap<>();
 
     private ForwardingVoteSink forwardingMethod;
-    private VotifierScheduler scheduler;
+    private final VotifierScheduler scheduler = new BukkitScheduler(this);
     private LoggingAdapter pluginLogger;
 
     private boolean loadAndBind() {
-        scheduler = new BukkitScheduler(this);
         pluginLogger = new JavaUtilLogger(getLogger());
         if (!getDataFolder().exists()) {
             if (!getDataFolder().mkdir()) {
@@ -136,7 +135,7 @@ public class NuVotifierBukkit extends JavaPlugin implements VoteHandler, Votifie
                 getLogger().info("is available for your use. Chances are that your hosting provider will assign");
                 getLogger().info("a different port, which you need to specify in config.yml");
                 getLogger().info("------------------------------------------------------------------------------");
-                getLogger().info("Your default NuVotifier token is " + token + ".");
+                getLogger().info("See tokens.default in Votifier/config.yml for your new token.");
                 getLogger().info("You will need to provide this token when you submit your server to a voting");
                 getLogger().info("list.");
                 getLogger().info("------------------------------------------------------------------------------");
@@ -180,7 +179,8 @@ public class NuVotifierBukkit extends JavaPlugin implements VoteHandler, Votifie
             debug = cfg.getBoolean("debug", true);
         }
 
-        // Load Votifier tokens.
+        // Reload only the tokens present in this configuration.
+        tokens.clear();
         ConfigurationSection tokenSection = cfg.getConfigurationSection("tokens");
 
         if (tokenSection != null) {
@@ -203,7 +203,7 @@ public class NuVotifierBukkit extends JavaPlugin implements VoteHandler, Votifie
             }
             getLogger().info("------------------------------------------------------------------------------");
             getLogger().info("No tokens were found in your configuration, so we've generated one for you.");
-            getLogger().info("Your default Votifier token is " + token + ".");
+            getLogger().info("See tokens.default in Votifier/config.yml for your new token.");
             getLogger().info("You will need to provide this token when you submit your server to a voting");
             getLogger().info("list.");
             getLogger().info("------------------------------------------------------------------------------");
@@ -338,7 +338,7 @@ public class NuVotifierBukkit extends JavaPlugin implements VoteHandler, Votifie
         if (debug) {
             getLogger().info("Got a " + protocolVersion.humanReadable + " vote record from " + remoteAddress + " -> " + vote);
         }
-        Bukkit.getScheduler().runTask(this, () -> fireVotifierEvent(vote));
+        scheduler.sync(() -> fireVotifierEvent(vote));
     }
 
     @Override
@@ -360,7 +360,7 @@ public class NuVotifierBukkit extends JavaPlugin implements VoteHandler, Votifie
         if (debug) {
             getLogger().info("Got a forwarded vote -> " + v);
         }
-        Bukkit.getScheduler().runTask(this, () -> fireVotifierEvent(v));
+        scheduler.sync(() -> fireVotifierEvent(v));
     }
 
     private void fireVotifierEvent(Vote vote) {

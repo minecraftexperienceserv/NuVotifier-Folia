@@ -18,11 +18,14 @@ public class NVReloadCmd implements CommandExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (sender.hasPermission("nuvotifier.reload")) {
             sender.sendMessage(ChatColor.GRAY + "Reloading NuVotifier...");
-            if (plugin.reload()) {
-                sender.sendMessage(ChatColor.DARK_GREEN + "NuVotifier has been reloaded!");
-            } else {
-                sender.sendMessage(ChatColor.DARK_RED + "Looks like there was a problem reloading NuVotifier, check the console!");
-            }
+            // Serialize reloads from senders in different Folia regions.
+            plugin.getScheduler().sync(() -> {
+                if (plugin.reload()) {
+                    sender.sendMessage(ChatColor.DARK_GREEN + "NuVotifier has been reloaded!");
+                } else {
+                    sender.sendMessage(ChatColor.DARK_RED + "Looks like there was a problem reloading NuVotifier, check the console!");
+                }
+            });
         } else {
             sender.sendMessage(ChatColor.DARK_RED + "You do not have permission to do this!");
         }

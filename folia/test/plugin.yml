@@ -1,0 +1,7 @@
+name: VoteProbe
+version: '1.0'
+main: example.VoteProbe
+api-version: '1.21'
+folia-supported: true
+canvas-supported: true
+depend: [Votifier]
